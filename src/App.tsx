@@ -4,7 +4,8 @@ import TopographyCanvas from "@/features/topography/components/topography-canvas
 import {SidebarInset, SidebarProvider} from "@/components/ui/sidebar.tsx";
 import {AppSidebar} from "@/components/app-sidebar.tsx";
 import {type Configuration, DEFAULT_CONFIG} from "@/features/topography/types/configuration.ts";
-import {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
+import type {DownloadFormat} from "@/features/topography/types/export.ts";
 
 function App() {
     const [config, setConfig] = useState<Configuration>(() => {
@@ -20,23 +21,17 @@ function App() {
         window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
     }, [config.seed]);
     const [isGenerating, setIsGenerating] = useState(false);
+    const downloadRef = useRef<((format: DownloadFormat) => void) | null>(null);
+    const registerDownload = useCallback((download: (format: DownloadFormat) => void) => {
+        downloadRef.current = download;
+    }, []);
 
     const handleRandomize = useCallback(() => {
         // We just update the seed, the effect in TopoCanvas will trigger the worker
         setConfig(prev => ({...prev, seed: Math.floor(Math.random() * 1e9)}));
     }, []);
 
-    const handleDownload = () => {
-        const canvas = document.getElementById("topo-canvas") as HTMLCanvasElement;
-        if (!canvas) return;
-
-        const link = document.createElement("a");
-        link.download = `topography-${config.resolution.width}x${config.resolution.height}.png`;
-        link.href = canvas.toDataURL("image/png");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
+    const handleDownload = (format: DownloadFormat) => downloadRef.current?.(format);
 
 
     return (
@@ -57,6 +52,7 @@ function App() {
                         <TopographyCanvas
                             config={config}
                             onGeneratingChange={setIsGenerating}
+                            onDownloadReady={registerDownload}
                         />
                     </div>
                 </SidebarInset>

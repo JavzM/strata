@@ -8,6 +8,7 @@ import LogoLight from "../assets/logo-light.webp"
 import {useTheme} from "@/providers/theme-provider.tsx";
 import {type ComponentProps, type ReactNode} from "react";
 import {Link} from "react-router-dom";
+import {Github} from "lucide-react";
 
 export function AppSidebar({children, ...props}: ComponentProps<typeof Sidebar> & { children?: ReactNode }) {
     const {resolvedTheme} = useTheme()
@@ -28,8 +29,11 @@ export function AppSidebar({children, ...props}: ComponentProps<typeof Sidebar> 
             <SidebarContent>
                 {children}
             </SidebarContent>
-            <SidebarFooter className={"text-xs"}>
-                <span>© {new Date().getFullYear()} — Javier Martínez</span>
+            <SidebarFooter className={"flex-row items-center justify-between gap-2 text-xs"}>
+                <a href="https://github.com/JavzM/strata" target="_blank" rel="noopener noreferrer" className="flex size-8 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" aria-label="GitHub repository" title="GitHub">
+                    <Github className="size-4"/>
+                </a>
+                <span className="truncate text-right">© {new Date().getFullYear()} — Javier Martínez</span>
             </SidebarFooter>
         </Sidebar>
     )
