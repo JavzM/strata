@@ -1,13 +1,10 @@
-import {useCallback, useState} from "react";
+import {useState} from "react";
 import {Link} from "react-router-dom";
 import {ArrowDown, ArrowRight, Download, Github, Monitor, RefreshCw, ShieldCheck, SlidersHorizontal, Sparkles} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
 import {Separator} from "@/components/ui/separator.tsx";
 import ThemeToggle from "@/components/theme-toggle.tsx";
 import LanguageToggle from "@/components/language-toggle.tsx";
-import TopographyCanvas from "@/features/topography/components/topography-canvas.tsx";
-import {DEFAULT_CONFIG} from "@/features/topography/types/configuration.ts";
-import type {Configuration} from "@/features/topography/types/configuration.ts";
 import {useTheme} from "@/providers/theme-provider.tsx";
 import {useLocale} from "@/providers/locale-provider.tsx";
 
@@ -40,38 +37,11 @@ const STEPS = [
     {number: "03", title: "Save your wallpaper", description: "Export a crisp PNG, JPEG, or scalable SVG."},
 ];
 
-const THEME_COLORS = {
-    dark: {bgColor: "#18181b", strokeColor: "#a1a1aa"},
-    light: {bgColor: "#e4e4e7", strokeColor: "#71717a"},
-};
-
 const LandingPage = () => {
     const {resolvedTheme} = useTheme();
     const {t} = useLocale();
-    const [previewConfig, setPreviewConfig] = useState<Configuration>(() => ({
-        ...DEFAULT_CONFIG,
-        resolution: window.matchMedia("(max-width: 640px)").matches
-            ? {label: "Mobile hero preview", width: 640, height: 360}
-            : {label: "Hero preview", width: 960, height: 540},
-        seed: Math.floor(Math.random() * 1e9),
-        octaves: 3,
-        lineWidth: 0.8,
-        majorLineWidth: 1.6,
-        minorLineStyle: "dotted",
-        majorLineStyle: "solid",
-        depth: 32,
-        ...THEME_COLORS[resolvedTheme],
-    }));
-
-    const [prevResolvedTheme, setPrevResolvedTheme] = useState(resolvedTheme);
-    if (resolvedTheme !== prevResolvedTheme) {
-        setPrevResolvedTheme(resolvedTheme);
-        setPreviewConfig((previous) => ({...previous, ...THEME_COLORS[resolvedTheme]}));
-    }
-
-    const handleShuffle = useCallback(() => {
-        setPreviewConfig((previous) => ({...previous, seed: Math.floor(Math.random() * 1e9)}));
-    }, []);
+    const [previewIndex, setPreviewIndex] = useState(0);
+    const handleShuffle = () => setPreviewIndex((current) => (current + 1) % 3);
 
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -91,9 +61,10 @@ const LandingPage = () => {
             <main className="flex-1">
                 <section className="relative isolate flex min-h-[calc(100svh-3.5rem)] flex-col justify-center overflow-hidden bg-background">
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <TopographyCanvas config={previewConfig} maxDisplayWidth={1440} maxDisplayHeight={810} canvasId="topo-canvas-preview" bare/>
-                        </div>
+                        <picture className="absolute inset-0 flex items-center justify-center overflow-hidden">
+                            <source media="(max-width: 639px)" srcSet={`/hero-topography-mobile-${previewIndex}.svg`}/>
+                            <img src={`/hero-topography-${previewIndex}.svg`} alt="" className="h-auto max-h-full w-screen max-w-[1440px] opacity-60 dark:opacity-55 dark:invert" fetchPriority="high"/>
+                        </picture>
                         <div className="absolute inset-0" style={{backgroundImage: resolvedTheme === "light" ? "radial-gradient(ellipse 48% 58% at 50% 48%, color-mix(in srgb, var(--background) 72%, transparent) 0%, color-mix(in srgb, var(--background) 38%, transparent) 42%, transparent 100%), linear-gradient(to bottom, var(--background) 0%, transparent 20%, transparent 82%, var(--background) 100%)" : "radial-gradient(ellipse 55% 68% at 50% 48%, var(--background) 0%, color-mix(in srgb, var(--background) 90%, transparent) 46%, transparent 100%), linear-gradient(to bottom, var(--background) 0%, transparent 20%, transparent 82%, var(--background) 100%)"}}/>
                     </div>
 
@@ -101,18 +72,18 @@ const LandingPage = () => {
                         <RefreshCw className="size-3.5"/>{t("Shuffle preview")}
                     </Button>
 
-                    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-5 pb-24 pt-24 text-center sm:px-8 sm:pt-28">
-                        <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/65 px-3.5 py-1.5 text-xs font-medium tracking-wide text-muted-foreground shadow-sm backdrop-blur">
+                    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-5 pb-20 pt-20 text-center sm:px-8 sm:pb-24 sm:pt-28">
+                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/65 px-3.5 py-1.5 text-xs font-medium tracking-wide text-muted-foreground shadow-sm backdrop-blur sm:mb-7">
                             <span className="size-1.5 rounded-full bg-zinc-500"/>{t("Free · No Account · Open Source")}
                         </div>
-                        <h1 className="max-w-5xl text-6xl font-semibold leading-[0.96] tracking-[-0.065em] sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[9rem]">
+                        <h1 className="max-w-5xl text-[clamp(2.75rem,11vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl md:text-8xl lg:text-[7.5rem] xl:text-[9rem]">
                             <span className="block">{t("Topographic wallpapers,")}</span>
                             <span className="mt-2 block bg-gradient-to-r from-zinc-500 via-zinc-950 to-zinc-500 bg-clip-text pb-3 text-transparent dark:from-zinc-300 dark:via-white dark:to-zinc-500">{t("made by you.")}</span>
                         </h1>
-                        <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                        <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mt-7 sm:text-lg">
                             {t("Design a calm, topographic wallpaper from layered terrain and fine contour lines. Tune every detail, then export it for your screen.")}
                         </p>
-                        <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+                        <div className="mt-7 flex w-full flex-col justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
                             <Button asChild size="lg" className="h-11 rounded-full px-7 shadow-lg shadow-black/10">
                                 <Link to="/generate">{t("Create your wallpaper")}<ArrowRight className="size-4"/></Link>
                             </Button>

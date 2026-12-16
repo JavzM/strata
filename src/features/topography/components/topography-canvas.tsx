@@ -12,14 +12,13 @@ interface Props {
     maxDisplayWidth?: number;
     maxDisplayHeight?: number;
     canvasId?: string;
-    bare?: boolean;
     onDownloadReady?: (download: (format: DownloadFormat) => void) => void;
 }
 
 const MAX_PREVIEW_WIDTH = 900;
 const MAX_PREVIEW_HEIGHT = 700;
 
-const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDisplayHeight, canvasId = "topo-canvas", onDownloadReady, bare = false}: Props) => {
+const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDisplayHeight, canvasId = "topo-canvas", onDownloadReady}: Props) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const workerRef = useRef<Worker | null>(null);
     const lastPathsRef = useRef<Path[] | null>(null);
@@ -92,8 +91,7 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // Decorative hero previews do not need a full device-pixel backing store.
-        const dpr = bare ? 1 : window.devicePixelRatio || 1;
+        const dpr = window.devicePixelRatio || 1;
         const targetWidth = config.resolution.width * dpr;
         const targetHeight = config.resolution.height * dpr;
 
@@ -114,13 +112,8 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
             displayWidth = maxH * aspectRatio;
         }
 
-        if (bare) {
-            canvas.style.width = `min(${maxW}px, 100vw)`;
-            canvas.style.height = "auto";
-        } else {
-            canvas.style.width = `${displayWidth}px`;
-            canvas.style.height = `${displayHeight}px`;
-        }
+        canvas.style.width = `${displayWidth}px`;
+        canvas.style.height = `${displayHeight}px`;
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.scale(dpr, dpr);
@@ -154,7 +147,7 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
         ctx.shadowColor = "transparent";
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
-    }, [config.bgColor, config.strokeColor, config.lineWidth, config.majorLineWidth, config.majorInterval, config.minorLineStyle, config.majorLineStyle, config.depth, config.resolution, maxDisplayWidth, maxDisplayHeight, bare]);
+    }, [config.bgColor, config.strokeColor, config.lineWidth, config.majorLineWidth, config.majorInterval, config.minorLineStyle, config.majorLineStyle, config.depth, config.resolution, maxDisplayWidth, maxDisplayHeight]);
 
     // Keep drawRef in sync so the worker handler always calls the latest drawPaths
     useEffect(() => {
@@ -221,14 +214,14 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
     }, [drawPaths]);
 
     return (
-        <div className={bare ? "relative h-fit w-fit overflow-visible" : "relative w-fit h-fit overflow-auto p-2"}>
+        <div className="relative w-fit h-fit overflow-auto p-2">
             <canvas
-                className={bare ? "rounded-3xl" : "border rounded-2xl"}
+                className="border rounded-2xl"
                 ref={canvasRef}
                 id={canvasId}
-                style={{opacity: showSpinner && !bare ? 0.5 : 1, transition: 'opacity 0.3s'}}
+                style={{opacity: showSpinner ? 0.5 : 1, transition: 'opacity 0.3s'}}
             />
-            {showSpinner && !bare && (
+            {showSpinner && (
                 <div className={"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"}>
                     <Spinner className={"size-10"}/>
                 </div>
