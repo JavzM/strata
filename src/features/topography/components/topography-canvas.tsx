@@ -92,7 +92,8 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        const dpr = window.devicePixelRatio || 1;
+        // Decorative hero previews do not need a full device-pixel backing store.
+        const dpr = bare ? 1 : window.devicePixelRatio || 1;
         const targetWidth = config.resolution.width * dpr;
         const targetHeight = config.resolution.height * dpr;
 
@@ -113,8 +114,13 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
             displayWidth = maxH * aspectRatio;
         }
 
-        canvas.style.width = `${displayWidth}px`;
-        canvas.style.height = `${displayHeight}px`;
+        if (bare) {
+            canvas.style.width = `min(${maxW}px, 100vw)`;
+            canvas.style.height = "auto";
+        } else {
+            canvas.style.width = `${displayWidth}px`;
+            canvas.style.height = `${displayHeight}px`;
+        }
 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.scale(dpr, dpr);
@@ -148,7 +154,7 @@ const TopographyCanvas = ({config, onGeneratingChange, maxDisplayWidth, maxDispl
         ctx.shadowColor = "transparent";
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
-    }, [config.bgColor, config.strokeColor, config.lineWidth, config.majorLineWidth, config.majorInterval, config.minorLineStyle, config.majorLineStyle, config.depth, config.resolution, maxDisplayWidth, maxDisplayHeight]);
+    }, [config.bgColor, config.strokeColor, config.lineWidth, config.majorLineWidth, config.majorInterval, config.minorLineStyle, config.majorLineStyle, config.depth, config.resolution, maxDisplayWidth, maxDisplayHeight, bare]);
 
     // Keep drawRef in sync so the worker handler always calls the latest drawPaths
     useEffect(() => {

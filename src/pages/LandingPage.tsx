@@ -7,7 +7,6 @@ import ThemeToggle from "@/components/theme-toggle.tsx";
 import LanguageToggle from "@/components/language-toggle.tsx";
 import TopographyCanvas from "@/features/topography/components/topography-canvas.tsx";
 import {DEFAULT_CONFIG} from "@/features/topography/types/configuration.ts";
-import {RESOLUTIONS} from "@/features/topography/types/resolution.ts";
 import type {Configuration} from "@/features/topography/types/configuration.ts";
 import {useTheme} from "@/providers/theme-provider.tsx";
 import {useLocale} from "@/providers/locale-provider.tsx";
@@ -51,8 +50,11 @@ const LandingPage = () => {
     const {t} = useLocale();
     const [previewConfig, setPreviewConfig] = useState<Configuration>(() => ({
         ...DEFAULT_CONFIG,
-        resolution: RESOLUTIONS[1].options[1],
+        resolution: window.matchMedia("(max-width: 640px)").matches
+            ? {label: "Mobile hero preview", width: 640, height: 360}
+            : {label: "Hero preview", width: 960, height: 540},
         seed: Math.floor(Math.random() * 1e9),
+        octaves: 3,
         lineWidth: 0.8,
         majorLineWidth: 1.6,
         minorLineStyle: "dotted",
